@@ -149,12 +149,15 @@
       padding: 18px;
       border-right: 1px solid var(--line);
     }
+    .featured-media.dark-stage {
+      background: #0d131c;
+    }
     .featured-media img {
       width: 100%;
       height: auto;
       object-fit: contain;
       border-radius: 6px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
       display: block;
       cursor: zoom-in;
     }
@@ -206,6 +209,10 @@
       border-bottom: 1px solid var(--line);
       display: block;
       cursor: zoom-in;
+    }
+    .card img.dark-bg {
+      background: #090d12;
+      object-fit: cover;
     }
     .card-cap { padding: 14px 16px; }
     .card-cap h4 { font-size: 14.5px; font-weight: 600; margin-bottom: 4px; }
@@ -259,9 +266,10 @@
         <span>Micro-CIM AI Lab</span>
       </div>
       <nav class="nav-links">
-        <a href="#module-01">01 声学与控高工作台</a>
-        <a href="#gallery">核心图册与截图</a>
-        <a href="#roadmap">后续实验方向</a>
+        <a href="#module-01">01 声学控高工作台</a>
+        <a href="#module-02">02 山地道路坡度工作台</a>
+        <a href="#gallery">核心图册与实景</a>
+        <a href="#roadmap">后续方向</a>
         <a href="https://github.com/chovy7519/micro-cim-ai-lab" target="_blank" rel="noopener">GitHub 源码</a>
       </nav>
     </div>
@@ -272,13 +280,52 @@
       <span class="eyebrow">AI 驱动的轻量级微 CIM 仿真实践</span>
       <h1>把过去只能外包或凭经验估算的物理仿真，变成规划师手边实时可调的 3D 工作台</h1>
       <p>
-        传统 CIM 往往是重型 GIS 与市政数据底座，很难介入方案推演期的高频修改。这个实验仓库记录建筑师与城市规划师在 AI 辅助下搭建轻量级微 CIM 的实际案例：直接基于项目三维几何与物理规范内核，在浏览器端离线实时重算，让降噪、控高与空间决策有据可查。
+        传统 CIM 往往是重型 GIS 与市政数据底座，很难介入方案推演期的高频修改。这个实验仓库记录建筑师与城市规划师在 AI 辅助下搭建轻量级微 CIM 的实际案例：直接基于项目三维几何与物理规范内核，在浏览器端离线实时重算，让降噪、控高、山地道路坡度与空间决策有据可查。
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="./01-urban-acoustic-workbench/index.html">▶ 在线启动 01 号 3D 声学与控高工作台</a>
-        <a class="btn btn-ghost" href="https://github.com/chovy7519/micro-cim-ai-lab" target="_blank" rel="noopener">查看完整源码与活公式底表</a>
+        <a class="btn btn-primary" href="./02-mountain-road-grading-workbench/">▶ 启动 02 号山地道路坡度工作台</a>
+        <a class="btn btn-ghost" href="./01-urban-acoustic-workbench/index.html">▶ 启动 01 号 3D 声学与控高工作台</a>
+        <a class="btn btn-ghost" href="https://github.com/chovy7519/micro-cim-ai-lab" target="_blank" rel="noopener">查看完整源码与脱敏数据</a>
       </div>
     </div>
+
+    <section id="module-02">
+      <div class="sec-head">
+        <h2>02 · 山地道路纵坡多物理场仿真、凸帕累托优化与实时竖向雕塑工作台</h2>
+        <span>最新上线 · 60fps 弹性雕塑 &amp; 凸帕累托流形 · 四维物理场耦合</span>
+      </div>
+      <div class="featured">
+        <div class="featured-media dark-stage">
+          <img src="./assets/p02-hero-slope.png" alt="山地道路纵坡合规、填挖幕墙与纵断面雕塑工作台" data-zoom />
+        </div>
+        <div class="featured-body">
+          <div>
+            <div class="mod-tag">Module 02 · Mountain Road Grading &amp; Multi-Physics CIM</div>
+            <h3>从 64m 高差山地路网诊断、凹点内涝排雷到 60fps 凸帕累托寻优</h3>
+            <p>
+              基于 61.95 ha 丘陵山地示范区（10,159 个高程点、49 节点、62 路段、20 条走廊与 133 处周边场地台地，坐标与高程基准全量脱敏），耦合纵坡合规、三维雨水汇流、土方挡墙与无障碍/消防可达四维物理透镜。内置 60fps PGS 弹性联动雕塑、SciPy 凸二次规划帕累托三角滑控与 Ctrl+K 中文意图编译器。
+            </p>
+            <div class="chips">
+              <span class="chip">四维多物理场透镜</span>
+              <span class="chip">V 型凹点内涝排雷</span>
+              <span class="chip">60fps 弹性约束雕塑</span>
+              <span class="chip">60fps 凸帕累托流形</span>
+              <span class="chip">山地 Auto-PI 智能分坡</span>
+              <span class="chip">Ctrl+K 中文意图编译</span>
+            </div>
+            <div class="kpi-strip">
+              <div class="kpi-item"><strong>100%</strong><small>帕累托流形全域严格合规</small></div>
+              <div class="kpi-item"><strong>-33.0%</strong><small>土方均衡方案挖填总降幅</small></div>
+              <div class="kpi-item"><strong>5.98%</strong><small>校园慢行平顺最大纵坡</small></div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./02-mountain-road-grading-workbench/">▶ 启动 3D 山地坡度工作台</a>
+            <a class="btn btn-ghost" href="https://github.com/chovy7519/micro-cim-ai-lab/tree/main/projects/02-mountain-road-grading-workbench" target="_blank" rel="noopener">浏览前后端源码</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section id="module-01">
       <div class="sec-head">
@@ -311,7 +358,7 @@
             </div>
           </div>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="./01-urban-acoustic-workbench/index.html">▶ 启动 3D 交互工作台</a>
+            <a class="btn btn-primary" href="./01-urban-acoustic-workbench/index.html">▶ 启动 3D 声学工作台</a>
             <a class="btn btn-ghost" href="https://github.com/chovy7519/micro-cim-ai-lab/tree/main/projects/01-urban-acoustic-workbench" target="_blank" rel="noopener">浏览项目目录</a>
           </div>
         </div>
@@ -321,34 +368,48 @@
     <section id="gallery">
       <div class="sec-head">
         <h2>工作台实景与同源工程图册</h2>
-        <span>点击任意图片可放大查看 · 全部图册与 3D 内核 100% 同源计算</span>
+        <span>点击任意图片可放大查看 · 全部界面与同源物理内核 100% 一致</span>
       </div>
       <div class="grid-2">
         <div class="card">
-          <img src="./assets/ui-s5-daylight.png" alt="S5 核心保容日光沙盘界面" data-zoom />
+          <img class="dark-bg" src="./assets/p02-lens-hydrology.png" alt="02 号项目三维雨水汇流与凹点内涝透镜" data-zoom />
           <div class="card-cap">
-            <h4>S5 核心保容 · 日光建筑沙盘</h4>
+            <h4>02 · 三维雨水汇流与 V 型凹点内涝透镜</h4>
+            <p>构建有向路网汇流拓扑，实时动态渲染顺坡水珠并精准标记单段坡度 &gt;0.3% 仍会汇水内涝的 V 型凹点。</p>
+          </div>
+        </div>
+        <div class="card">
+          <img class="dark-bg" src="./assets/p02-lens-geotech.png" alt="02 号项目土方挡墙与路地台地断层透镜" data-zoom />
+          <div class="card-cap">
+            <h4>02 · 土方挡墙与 133 处场地台地衔接透镜</h4>
+            <p>梯形断面土方积分与高边坡挡墙风险带识别，并与路外 133 处场地台地建立三维桥接线标红路地断层。</p>
+          </div>
+        </div>
+        <div class="card">
+          <img class="dark-bg" src="./assets/p02-pareto-manifold.png" alt="02 号项目 60fps 凸帕累托前沿流形寻优" data-zoom />
+          <div class="card-cap">
+            <h4>02 · 60fps 凸帕累托前沿流形滑控寻优</h4>
+            <p>基于线性约束凸多面体闭性定理，在「土方均衡 / 校园平顺 / 最小改动」三角重心区内任意滑动 100% 严格合规。</p>
+          </div>
+        </div>
+        <div class="card">
+          <img src="./assets/ui-s5-daylight.png" alt="01 号项目 S5 核心保容日光沙盘界面" data-zoom />
+          <div class="card-cap">
+            <h4>01 · S5 核心保容日光建筑沙盘</h4>
             <p>Z1 半封闭弧罩、分段土丘与临高速首排控高楼栋屋顶提示实时联动，右侧四大指标同步刷新。</p>
           </div>
         </div>
         <div class="card">
-          <img src="./assets/ui-s6-night.png" alt="S6 夜间声场分析主题" data-zoom />
+          <img src="./assets/plate08-sections.png" alt="01 号项目南侧高速双典型垂直声场剖面" data-zoom />
           <div class="card-cap">
-            <h4>S6 极致保容 · 夜间声场分析模式</h4>
-            <p>支持昼间/夜间/高峰切换与夜间逆温修正，严格区分昼间 60 dB 与夜间 50 dB 室外 2 类口径。</p>
-          </div>
-        </div>
-        <div class="card">
-          <img src="./assets/plate08-sections.png" alt="南侧高速双典型垂直声场剖面" data-zoom />
-          <div class="card-cap">
-            <h4>图 08 · 南侧高速双典型垂直声场剖面（A-A' / B-B'）</h4>
+            <h4>01 · 南侧高速双典型垂直声场剖面（A-A' / B-B'）</h4>
             <p>精准投影 6 m 实心抬板、半封闭声罩、土丘坡顶屏以及控高削减楼层的红色虚线屋顶轮廓。</p>
           </div>
         </div>
         <div class="card">
-          <img src="./assets/plate10-tradeoff.png" alt="三干线主次研判与控高保容权衡" data-zoom />
+          <img src="./assets/plate10-tradeoff.png" alt="01 号项目三干线主次研判与控高保容权衡" data-zoom />
           <div class="card-cap">
-            <h4>图 10 · 三干线主次研判与降噪—保容权衡</h4>
+            <h4>01 · 三干线主次研判与降噪—保容权衡</h4>
             <p>量化证明东侧高架与东南立交免设屏障，清晰呈现 S1–S6 措施等级与住宅计容留存率取舍。</p>
           </div>
         </div>
@@ -362,17 +423,17 @@
       </div>
       <div class="grid-3">
         <div class="road-card">
-          <span class="road-status">Planned · 02</span>
+          <span class="road-status">Planned · 03</span>
           <h4>住区日照与遮挡实时反算工作台</h4>
           <p>面向容积率与楼间距推演，在浏览器端基于真实 3D 体量实时计算大寒/冬至日照时数并反推允许建筑高度。</p>
         </div>
         <div class="road-card">
-          <span class="road-status">Planned · 03</span>
+          <span class="road-status">Planned · 04</span>
           <h4>片区通风廊道与局地风环境微 CIM</h4>
           <p>结合简化风洞代理模型与 3D 建筑体量，快速识别抬板下穿风口、架空层涡流区与冬夏舒适度热点。</p>
         </div>
         <div class="road-card">
-          <span class="road-status">Planned · 04</span>
+          <span class="road-status">Planned · 05</span>
           <h4>社区慢行可达性与公共设施选址推演</h4>
           <p>基于真实路网拓扑与人行高差，在前端实时计算 5/10/15 分钟生活圈覆盖与配套公建最优布局。</p>
         </div>

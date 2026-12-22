@@ -11,10 +11,14 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.pytest_cache/
+.cache/
 
 # Node & Logs
 node_modules/
 *.log
+*.tsbuildinfo
+projects/*/frontend/dist/
 
 # Large local intermediate compute caches (re-generable via scripts/run_compute.mjs)
 projects/*/data/computed/
@@ -22,5 +26,6 @@ projects/*/data/computed/
 # Raw client CAD / SketchUp files (excluded to protect project copyright)
 *.dwg
 *.dxf
+*.bak
 *.skp
 *.skb
