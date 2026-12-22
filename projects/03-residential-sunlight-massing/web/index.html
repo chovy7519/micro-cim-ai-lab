@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>地块强排方案 3D 模拟器 · 上海市城市规划管理技术规定核查</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --panel: #ffffff;
+    --panel-alt: #f8fafc;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --pass: #15803d;
+    --pass-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --fail: #dc2626;
+    --fail-bg: #fee2e2;
+    --info: #0369a1;
+    --info-bg: #e0f2fe;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 13px;
+  }
+
+  /* Layout */
+  .app-shell { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+  .topbar {
+    height: 52px; flex: 0 0 52px; background: #0f172a; color: #f8fafc;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; gap: 12px; border-bottom: 1px solid #1e293b; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .brand-badge {
+    width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
+  }
+  .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11px; color: #94a3b8; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .scheme-bar { display: flex; align-items: center; gap: 5px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+  .scheme-bar::-webkit-scrollbar { display: none; }
+  .scheme-pill {
+    border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+    padding: 4px 9px; border-radius: 999px; font-size: 11.5px; cursor: pointer;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .scheme-pill:hover { background: #334155; color: #fff; }
+  .scheme-pill.active { background: #2563eb; border-color: #60a5fa; color: #fff; font-weight: 600; }
+
+  .top-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn {
+    border: 1px solid #334155; background: #1e293b; color: #f8fafc;
+    padding: 5px 9px; border-radius: 7px; font-size: 11.5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;
+  }
+  .btn:hover { background: #334155; }
+  .btn.primary { background: #2563eb; border-color: #3b82f6; font-weight: 600; }
+  .btn.primary:hover { background: #1d4ed8; }
+  .btn.light { background: #fff; color: var(--ink); border-color: var(--line); }
+  .btn.light:hover { background: #f1f5f9; }
+  .btn.sm { padding: 4px 8px; font-size: 11.5px; }
+  .btn.active-mode { background: #dc2626; border-color: #f87171; color: #fff; }
+
+  .main-grid { flex: 1; display: flex; min-height: 0; position: relative; }
+
+  /* Left Control Rail */
+  .left-panel {
+    width: 316px; flex: 0 0 316px; background: var(--panel); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; min-height: 0; z-index: 10;
+  }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--panel-alt); }
+  .tab-btn {
+    flex: 1; padding: 10px 6px; border: none; background: transparent; cursor: pointer;
+    font-size: 12.5px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: #fff; }
+  .tab-body { flex: 1; overflow-y: auto; padding: 12px 14px 20px; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .group-title {
+    font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.4px; margin: 12px 0 8px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .group-title:first-child { margin-top: 2px; }
+  .ctrl-card {
+    background: var(--panel-alt); border: 1px solid var(--line); border-radius: 9px;
+    padding: 10px 11px; margin-bottom: 10px;
+  }
+  .field-row { margin-bottom: 9px; }
+  .field-row:last-child { margin-bottom: 0; }
+  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; font-size: 12px; color: var(--ink-2); }
+  .field-val { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .field-val.danger { color: var(--fail); }
+  .field-val.ok { color: var(--pass); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px; }
+  .inline-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  select, input[type="number"], input[type="text"] {
+    border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 7px; font-size: 12px; background: #fff; color: var(--ink);
+  }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 12px; }
+  .switch-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+  /* Height Budget Stacked Bar */
+  .h-budget-bar {
+    height: 18px; border-radius: 5px; overflow: hidden; display: flex; background: #e2e8f0;
+    position: relative; margin: 6px 0 4px; border: 1px solid #cbd5e1;
+  }
+  .h-seg { height: 100%; transition: width 0.15s; }
+  .h-limit-marker { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #dc2626; z-index: 3; }
+  .h-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 10.5px; color: var(--muted); }
+  .h-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: middle; }
+
+  /* Building List */
+  .bld-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .bld-chip {
+    border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 8px;
+    cursor: pointer; text-align: left; transition: all 0.15s;
+  }
+  .bld-chip:hover { border-color: #93c5fd; background: var(--accent-soft); }
+  .bld-chip.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(37,99,235,0.18); }
+  .bld-chip .b-name { font-weight: 700; font-size: 12px; display: flex; justify-content: space-between; }
+  .bld-chip .b-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stepper { display: inline-flex; align-items: center; gap: 6px; }
+  .stepper button {
+    width: 26px; height: 26px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  .stepper button:hover { background: #f1f5f9; }
+  .stepper span { min-width: 36px; text-align: center; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+  /* Center 3D Viewport */
+  .viewport-wrap { flex: 1; position: relative; min-width: 0; background: linear-gradient(180deg, #dce8f5 0%, #eef2f6 65%, #e2e8f0 100%); overflow: hidden; }
+  #canvas-host { width: 100%; height: 100%; display: block; }
+  .vp-toolbar {
+    position: absolute; top: 12px; left: 12px; right: 12px; display: flex;
+    justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 8;
+  }
+  .vp-group {
+    display: flex; flex-wrap: wrap; gap: 5px; background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px); padding: 6px 8px; border-radius: 10px;
+    border: 1px solid rgba(203,213,225,0.9); box-shadow: var(--shadow); pointer-events: auto;
+  }
+  .vp-btn {
+    border: 1px solid #cbd5e1; background: #fff; color: var(--ink-2);
+    padding: 4px 9px; border-radius: 6px; font-size: 11.5px; cursor: pointer; font-weight: 600;
+  }
+  .vp-btn:hover { background: #f1f5f9; }
+  .vp-btn.on { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .vp-btn.on-red { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+  /* Floating Compass & Legend */
+  .sun-legend {
+    position: absolute; bottom: 92px; left: 12px; background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px); padding: 8px 10px; border-radius: 9px;
+    border: 1px solid rgba(203,213,225,0.9); box-shadow: var(--shadow); font-size: 11px; z-index: 7;
+  }
+  .sun-legend-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .sw-box { width: 12px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  /* Floating 3D Labels */
+  #label-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+  .tag-3d {
+    position: absolute; transform: translate(-50%, -100%);
+    background: rgba(15, 23, 42, 0.86); color: #fff; padding: 3px 7px; border-radius: 6px;
+    font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums;
+    border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .tag-3d.alert { background: rgba(220, 38, 38, 0.94); border-color: #fecaca; font-weight: 700; }
+  .tag-3d.dim { background: rgba(255,255,255,0.92); color: #0f766e; border-color: #14b8a6; font-weight: 700; transform: translate(-50%, -50%); }
+  .tag-3d.dim.fail { color: #dc2626; border-color: #ef4444; background: #fef2f2; }
+  .tag-3d.green { background: rgba(6, 95, 70, 0.92); color: #ecfdf5; border-color: #34d399; font-weight: 700; }
+
+  /* Hover Window Tooltip */
+  #win-tooltip {
+    position: absolute; display: none; pointer-events: none; z-index: 30;
+    background: rgba(15, 23, 42, 0.95); color: #f8fafc; padding: 9px 12px;
+    border-radius: 8px; font-size: 12px; line-height: 1.5; min-width: 210px;
+    border: 1px solid rgba(148, 163, 184, 0.4); box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+
+  /* Bottom Time Scrubber */
+  .time-dock {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: min(680px, calc(100% - 28px)); background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px); border: 1px solid rgba(203,213,225,0.95);
+    border-radius: 12px; padding: 9px 14px; box-shadow: var(--shadow); z-index: 9;
+  }
+  .time-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-size: 12px; }
+  .time-readout { font-weight: 800; font-size: 14px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .time-solar-meta { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .time-quick { display: flex; gap: 4px; }
+  .time-quick button {
+    border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 5px; padding: 2px 7px;
+    font-size: 11px; cursor: pointer; font-variant-numeric: tabular-nums;
+  }
+  .time-quick button:hover { background: #e2e8f0; }
+  .time-track-wrap { position: relative; padding-top: 2px; }
+  .eff-band {
+    position: absolute; top: 8px; height: 6px; background: rgba(37, 99, 235, 0.25);
+    border-radius: 4px; pointer-events: none;
+  }
+
+  /* Right Compliance Dashboard */
+  .right-panel {
+    width: 356px; flex: 0 0 356px; background: var(--panel); border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; min-height: 0; z-index: 10;
+  }
+  .dash-header { padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+  .status-banner {
+    padding: 8px 11px; border-radius: 8px; display: flex; align-items: center;
+    justify-content: space-between; font-weight: 700; font-size: 12.5px; margin-bottom: 10px;
+  }
+  .status-banner.pass { background: var(--pass-bg); color: var(--pass); }
+  .status-banner.warn { background: var(--warn-bg); color: var(--warn); }
+  .status-banner.fail { background: var(--fail-bg); color: var(--fail); }
+
+  .kpi-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .kpi-mini {
+    background: var(--panel-alt); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  }
+  .kpi-mini .k-lbl { font-size: 11px; color: var(--muted); }
+  .kpi-mini .k-val { font-size: 17px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi-mini .k-sub { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .kpi-mini.fail { border-left: 3px solid var(--fail); }
+  .kpi-mini.warn { border-left: 3px solid #d97706; }
+  .kpi-mini.pass { border-left: 3px solid var(--pass); }
+
+  .dash-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 18px; }
+  .check-item {
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 7px;
+    background: #fff; cursor: pointer; transition: all 0.14s;
+  }
+  .check-item:hover { border-color: #93c5fd; background: #f8fafc; }
+  .check-item.fail { border-left: 3.5px solid var(--fail); }
+  .check-item.warn { border-left: 3.5px solid #d97706; }
+  .check-item.pass { border-left: 3.5px solid var(--pass); }
+  .check-item.info { border-left: 3.5px solid var(--info); }
+  .ci-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .ci-title { font-weight: 700; font-size: 12.2px; color: var(--ink); }
+  .ci-clause { font-size: 10.5px; color: var(--muted); }
+  .ci-nums { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .ci-detail { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+  .badge.pass { background: var(--pass-bg); color: var(--pass); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.fail { background: var(--fail-bg); color: var(--fail); }
+  .badge.info { background: var(--info-bg); color: var(--info); }
+
+  /* Pinned Multi-Scheme Comparison Strip in Right Panel */
+  .compare-pinned {
+    padding: 9px 12px 10px; background: #f8fafc; border-bottom: 1px solid var(--line);
+  }
+  .compare-pinned-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;
+  }
+  .compare-pinned-title { font-size: 12px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 5px; }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 11.2px; background: #fff; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .compare-table th, .compare-table td { border-bottom: 1px solid var(--line); padding: 5px 5px; text-align: right; font-variant-numeric: tabular-nums; }
+  .compare-table th { background: #f1f5f9; color: var(--ink-2); font-weight: 700; font-size: 10.8px; }
+  .compare-table th:first-child, .compare-table td:first-child { text-align: left; padding-left: 7px; }
+  .compare-table tbody tr { cursor: pointer; transition: background 0.12s; }
+  .compare-table tbody tr:hover { background: #eff6ff; }
+  .compare-table tbody tr.active-row { background: #dbeafe; font-weight: 700; }
+  .compare-table tbody tr.live-row { background: #f8fafc; border-top: 2px solid #94a3b8; font-weight: 700; cursor: default; }
+
+  /* Full-Width Scheme Comparison Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; z-index: 80; padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff; border-radius: 14px; width: min(1380px, 97vw); max-height: 84vh;
+    display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3); overflow: hidden;
+  }
+  .modal-head {
+    padding: 14px 20px; background: #0f172a; color: #fff; display: flex;
+    align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .modal-head h3 { margin: 0; font-size: 15.5px; }
+  .modal-body { padding: 12px 14px 16px; overflow: auto; }
+  .modal-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .modal-table th, .modal-table td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .modal-table th { background: #f8fafc; color: #334155; font-weight: 700; }
+  .modal-table th:first-child, .modal-table td:first-child { text-align: left; white-space: normal; max-width: 195px; line-height: 1.35; }
+  .modal-table td:nth-child(2) { white-space: normal; max-width: 150px; text-align: left; line-height: 1.35; }
+  .modal-table tr.active-row { background: #eff6ff; }
+  .modal-table tr.live-row { background: #f8fafc; border-top: 2px solid #64748b; }
+  .delta-pos { color: var(--pass); font-weight: 700; }
+  .delta-neg { color: var(--fail); font-weight: 700; }
+  .delta-zero { color: var(--muted); }
+
+  .obs-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin-top: 6px; font-size: 11.5px;
+  }
+
+  .massing-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+    margin-top: 7px; transition: all 0.14s;
+  }
+  .massing-card:hover { border-color: #93c5fd; background: #f8fafc; }
+  .massing-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(37,99,235,0.14); }
+  .mc-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; }
+  .mc-meta { font-size: 11px; color: var(--ink-2); margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.45; }
+  .mc-actions { display: flex; gap: 5px; margin-top: 6px; }
+  .scan-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 7px; background: #fff; border: 1px solid var(--line); }
+  .scan-table th, .scan-table td { border-bottom: 1px solid var(--line); padding: 4px 4px; text-align: right; font-variant-numeric: tabular-nums; }
+  .scan-table th { background: #f1f5f9; font-weight: 700; }
+  .scan-table th:first-child, .scan-table td:first-child { text-align: left; padding-left: 6px; }
+  .scan-table tbody tr { cursor: pointer; }
+  .scan-table tbody tr:hover { background: #eff6ff; }
+
+  #toast {
+    position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+    padding: 9px 14px; border-radius: 8px; font-size: 12.5px; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">3D</div>
+      <div>
+        <div class="brand-title">地块强排方案 3D 模拟器</div>
+        <div class="brand-sub" id="top-subtitle">121.47°E, 31.23°N（脱敏示例）· 现状地面+4.0m / 机场净空 48m 限高</div>
+      </div>
+    </div>
+
+    <div class="scheme-bar" id="scheme-bar">
+      <!-- Populated dynamically -->
+    </div>
+
+    <div class="top-actions">
+      <button class="btn" id="btn-open-compare" title="展开宽屏多方案详细指标横评表">方案详表对比</button>
+      <input type="file" id="dxf-file-input" accept=".dxf" style="display:none" />
+      <button class="btn" id="btn-import-dxf" title="导入更新后的 CAD DXF 文件">导入 DXF</button>
+      <button class="btn primary" id="btn-export-dxf" title="导出原坐标系标准 CAD DXF">导出优化 DXF</button>
+      <button class="btn" id="btn-export-json" title="导出当前方案参数与核查结果">导出摘要</button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <!-- LEFT CONTROL PANEL -->
+    <aside class="left-panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="vertical">竖向限高</button>
+        <button class="tab-btn" data-tab="massing">边界强排</button>
+        <button class="tab-btn" data-tab="buildings">单栋移楼</button>
+        <button class="tab-btn" data-tab="env">日照周边</button>
+      </div>
+      <div class="tab-body">
+        <!-- TAB 1: VERTICAL & HEIGHT LIMIT -->
+        <div class="tab-pane active" id="tab-vertical">
+          <div class="group-title">
+            <span>标高基准与 48m 限高口径</span>
+            <select id="ctrl-limit-mode">
+              <option value="absolute">绝对标高 (48m含地面4m)</option>
+              <option value="relative">相对地坪 (相对+48m)</option>
+            </select>
+          </div>
+          <div class="ctrl-card">
+            <div class="field-row">
+              <div class="field-head"><span>现状地面绝对标高</span><span class="field-val" id="val-ground">4.00 m</span></div>
+              <input type="range" id="ctrl-ground" min="0" max="10" step="0.1" value="4.0" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>场地设计抬高 (填土/防洪)</span><span class="field-val" id="val-fill">+0.00 m</span></div>
+              <input type="range" id="ctrl-fill" min="0" max="1.5" step="0.05" value="0.0" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>基准限高值</span><span class="field-val" id="val-limit">48.00 m</span></div>
+              <input type="range" id="ctrl-limit" min="24" max="80" step="0.5" value="48.0" />
+            </div>
+            <div class="h-budget-bar" id="h-budget-bar"></div>
+            <div class="h-legend" id="h-budget-legend"></div>
+          </div>
+
+          <div class="group-title">
+            <span>机场净空控制面（MH 5001）</span>
+            <label style="font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;">
+              <input type="checkbox" id="ctrl-slope-on" /> 手动模拟斜坡
+            </label>
+          </div>
+          <div class="ctrl-card" id="slope-ctrl-card">
+            <div id="cad-ols-badge" style="display:none;padding:7px 9px;border-radius:7px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:11.3px;line-height:1.45;margin-bottom:8px;"></div>
+            <div id="slope-controls-body">
+            <div class="field-row inline-row">
+              <span>净空面类型</span>
+              <select id="ctrl-slope-preset" style="flex:1;">
+                <option value="20">1:20 锥形面 (5.0% · 净空外缘)</option>
+                <option value="7">1:7 过渡面 (14.3% · 跑道侧向)</option>
+                <option value="40">1:40 起飞爬升面 (2.5%)</option>
+                <option value="50">1:50 进近面 (2.0%)</option>
+                <option value="custom">自定义坡比</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>净空坡比 1 : R</span><span class="field-val" id="val-slope-r">1 : 20 (5.0%)</span></div>
+              <input type="range" id="ctrl-slope-r" min="5" max="100" step="1" value="20" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>限高上升方位角（背离机场）</span><span class="field-val" id="val-slope-az">218.8° (西南升)</span></div>
+              <input type="range" id="ctrl-slope-az" min="0" max="360" step="0.5" value="218.8" />
+              <div class="time-quick" style="margin-top:4px;flex-wrap:wrap;">
+                <button type="button" data-az="218.8">背离跑道 219°</button>
+                <button type="button" data-az="270">东低西高</button>
+                <button type="button" data-az="180">北低南高</button>
+                <button type="button" data-az="0">南低北高</button>
+              </div>
+            </div>
+            <div class="field-row inline-row">
+              <span>48m 基准锚点</span>
+              <select id="ctrl-slope-anchor" style="flex:1;">
+                <option value="parcel_center">地块中心 = 48.0m</option>
+                <option value="low_edge">机场侧最低边 = 48.0m</option>
+                <option value="high_edge">远机场最高边 = 48.0m</option>
+              </select>
+            </div>
+            <div id="slope-range-readout" style="margin-top:6px;padding:6px 8px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;"></div>
+            </div>
+          </div>
+
+          <div class="group-title"><span>建筑竖向构成（全区默认）</span></div>
+          <div class="ctrl-card">
+            <div class="field-row">
+              <div class="field-head"><span>室内外高差</span><span class="field-val" id="val-io">0.45 m</span></div>
+              <input type="range" id="ctrl-io" min="0.15" max="1.20" step="0.05" value="0.45" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>标准层高（第51条 ≤3.6m）</span><span class="field-val" id="val-stdh">3.00 m</span></div>
+              <input type="range" id="ctrl-stdh" min="2.70" max="3.80" step="0.05" value="3.00" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>首层层高（非架空）</span><span class="field-val" id="val-firsth">3.10 m</span></div>
+              <input type="range" id="ctrl-firsth" min="2.80" max="4.80" step="0.05" value="3.10" />
+            </div>
+            <div class="switch-row">
+              <label for="ctrl-stilt"><strong>全区开启首层架空</strong>（不计容 / 2F起算日照）</label>
+              <input type="checkbox" id="ctrl-stilt" />
+            </div>
+            <div class="field-row" id="row-stilth">
+              <div class="field-head"><span>首层架空层高</span><span class="field-val" id="val-stilth">4.20 m</span></div>
+              <input type="range" id="ctrl-stilth" min="3.60" max="5.50" step="0.10" value="4.20" />
+            </div>
+          </div>
+
+          <div class="group-title"><span>屋顶构筑物（附录二第5条）</span></div>
+          <div class="ctrl-card">
+            <div class="field-row">
+              <div class="field-head"><span>女儿墙高度（间距高度计至顶）</span><span class="field-val" id="val-parapet">1.20 m</span></div>
+              <input type="range" id="ctrl-parapet" min="0.0" max="2.2" step="0.1" value="1.20" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>机房/楼梯间/水箱出屋面高</span><span class="field-val" id="val-rt-h">3.60 m</span></div>
+              <input type="range" id="ctrl-rt-h" min="0.0" max="6.5" step="0.1" value="3.60" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>屋顶构筑物占屋面面积比（≤12.5%免计）</span><span class="field-val" id="val-rt-r">10.0%</span></div>
+              <input type="range" id="ctrl-rt-r" min="4" max="20" step="0.5" value="10.0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: SOUTH BOUNDARY SHIFT & AUTO STRONG-LAYOUT MASSING -->
+        <div class="tab-pane" id="tab-massing">
+          <div class="group-title">
+            <span>地块南边界沿主轴南北平移</span>
+            <button class="btn light sm" id="btn-reset-south">复位 0m</button>
+          </div>
+          <div class="ctrl-card">
+            <div class="field-row">
+              <div class="field-head">
+                <span>南边界平移量（负=南扩 / 正=北缩）</span>
+                <span class="field-val" id="val-south-shift">0.0 m (原红线)</span>
+              </div>
+              <input type="range" id="ctrl-south-shift" min="-35" max="30" step="0.5" value="0" />
+              <div class="time-quick" style="margin-top:5px;flex-wrap:wrap;">
+                <button type="button" data-sshift="-25">-25m南扩</button>
+                <button type="button" data-sshift="-10">-10m南扩</button>
+                <button type="button" data-sshift="0">0m原界</button>
+                <button type="button" data-sshift="10">+10m北缩</button>
+                <button type="button" data-sshift="20">+20m北缩</button>
+              </div>
+            </div>
+            <div id="south-area-readout" style="margin-top:6px;padding:7px 9px;border-radius:7px;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;font-size:11.5px;line-height:1.45;font-variant-numeric:tabular-nums;"></div>
+          </div>
+
+          <div class="group-title"><span>自动强排方案测算（适配当前边界）</span></div>
+          <div class="ctrl-card">
+            <div class="switch-row">
+              <label for="ctrl-massing-far">受控于目标容积率上限（取消可测极限容量）</label>
+              <input type="checkbox" id="ctrl-massing-far" checked />
+            </div>
+            <div class="field-row" style="margin-top:5px;">
+              <div class="field-head"><span>南侧退东南道路红线（第34条 ≥8m）</span><span class="field-val" id="val-sb-south">8.3 m</span></div>
+              <input type="range" id="ctrl-sb-south" min="8.0" max="15.0" step="0.5" value="8.3" />
+            </div>
+            <button class="btn primary" id="btn-run-massing" style="width:100%;justify-content:center;padding:8px 10px;margin-top:4px;font-size:12.5px;">
+              ⚡ 自动测算强排方案（生成 4 套 0-FAIL 强排）
+            </button>
+            <div id="massing-status" style="font-size:11px;color:var(--muted);margin-top:5px;">
+              点击后将基于当前南边界红线、48m限高与上海冬至日100%满窗日照自动排栋求解。
+            </div>
+            <div id="massing-results"></div>
+          </div>
+
+          <div class="group-title"><span>南边界弹性扫描测算（-20m ~ +20m）</span></div>
+          <div class="ctrl-card">
+            <button class="btn light" id="btn-run-scan" style="width:100%;justify-content:center;padding:6px 10px;">
+              一键扫描不同南边界下的最优强排指标
+            </button>
+            <div id="scan-results"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PER-BUILDING CONTROLS -->
+        <div class="tab-pane" id="tab-buildings">
+          <div class="group-title">
+            <span>选择楼栋（也可在 3D 中点击）</span>
+            <button class="btn light sm" id="btn-reset-all">全区复位</button>
+          </div>
+          <div class="bld-grid" id="bld-grid"></div>
+
+          <div class="ctrl-card" id="selected-bld-card">
+            <div class="inline-row" style="margin-bottom:8px;">
+              <strong id="sel-bld-title" style="font-size:13.5px;">1#楼(北栋)</strong>
+              <button class="btn light sm" id="btn-reset-one">复位本栋</button>
+            </div>
+            <div class="field-row inline-row">
+              <span>建筑总层数</span>
+              <div class="stepper">
+                <button id="btn-fl-minus">−</button>
+                <span id="val-sel-fl">13F</span>
+                <button id="btn-fl-plus">+</button>
+              </div>
+            </div>
+            <div class="field-row inline-row" style="gap:6px;">
+              <span>计容标准层</span>
+              <input type="number" id="ctrl-sel-far-area" min="100" max="1200" step="10" value="440" style="width:74px;" title="扣除不计容阳台后的单层计容与基底面积(m²)" />
+              <span style="font-size:11px;color:var(--muted);">m² ·</span>
+              <input type="number" id="ctrl-sel-units" min="1" max="12" step="1" value="4" style="width:46px;" title="单层住宅套数" />
+              <span style="font-size:11px;color:var(--muted);">户/层</span>
+            </div>
+            <div class="switch-row">
+              <label for="ctrl-sel-stilt">本栋独立开启首层公共架空</label>
+              <input type="checkbox" id="ctrl-sel-stilt" />
+            </div>
+            <div class="field-row" style="margin-top:6px;">
+              <div class="field-head"><span>沿立面东西平移 dx</span><span class="field-val" id="val-sel-dx">0.0 m</span></div>
+              <input type="range" id="ctrl-sel-dx" min="-15" max="15" step="0.2" value="0" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>沿主轴南北平移 dy</span><span class="field-val" id="val-sel-dy">0.0 m</span></div>
+              <input type="range" id="ctrl-sel-dy" min="-15" max="15" step="0.2" value="0" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>朝向微调 drot（注意30°分界）</span><span class="field-val" id="val-sel-rot">0.0°</span></div>
+              <input type="range" id="ctrl-sel-rot" min="-20" max="20" step="0.5" value="0" />
+            </div>
+            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); font-size:11.5px; color:var(--muted);" id="sel-bld-stats"></div>
+          </div>
+
+          <div class="ctrl-card">
+            <div class="inline-row">
+              <span><strong>3D 画布直接拖移楼栋</strong></span>
+              <button class="btn light sm" id="btn-drag-mode">关闭中</button>
+            </div>
+            <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+              开启后，可在 3D 视图中按住左键直接拖拽选中楼栋平移（自动沿建筑轴向 0.5m 步进吸附，松手自动 1 分钟精算日照）。
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SUNLIGHT, REGION & EXTERNAL OBSTACLES -->
+        <div class="tab-pane" id="tab-env">
+          <div class="group-title"><span>法规区位与控规目标</span></div>
+          <div class="ctrl-card">
+            <div class="field-row">
+              <div class="field-head"><span>上海区位口径</span></div>
+              <select id="ctrl-zone" style="width:100%;">
+                <option value="outside_puxi_inner_ring">浦西内环线以外（间距30m / 主退界15m）</option>
+                <option value="inside_puxi_inner_ring">浦西内环线以内（间距24m / 主退界12m）</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>目标容积率上限 FAR</span><span class="field-val" id="val-far-lim">2.00</span></div>
+              <input type="range" id="ctrl-far-lim" min="1.0" max="3.0" step="0.05" value="2.0" />
+            </div>
+            <div class="field-row">
+              <div class="field-head"><span>目标建筑密度上限</span><span class="field-val" id="val-den-lim">25%</span></div>
+              <input type="range" id="ctrl-den-lim" min="15" max="40" step="1" value="25" />
+            </div>
+            <div class="switch-row" style="margin-top:6px;">
+              <label for="ctrl-excl-balcony">扣除不计容阳台（按实测标准层 A1=440 / C1=320m²）</label>
+              <input type="checkbox" id="ctrl-excl-balcony" checked />
+            </div>
+          </div>
+
+          <div class="group-title"><span>冬至日照计算参数</span></div>
+          <div class="ctrl-card">
+            <div class="field-row">
+              <div class="field-head"><span>地理坐标（经度 / 纬度）</span></div>
+              <select id="ctrl-lat" style="width:100%;">
+                <option value="31.2333">上海市日照报批标准纬度 (121.47°E, 31.233°N)</option>
+                <option value="31.1500">青浦区参考 (121.12°E, 31.15°N)</option>
+                <option value="31.0322">松江区参考 (121.23°E, 31.03°N)</option>
+                <option value="31.3747">嘉定区参考 (121.26°E, 31.37°N)</option>
+              </select>
+            </div>
+            <div class="switch-row">
+              <label for="ctrl-full-win">严格满窗检验（1.8m 窗宽双端同时受照）</label>
+              <input type="checkbox" id="ctrl-full-win" checked />
+            </div>
+            <div class="switch-row">
+              <label for="ctrl-rt-shade">计入屋顶机房/水箱三维遮挡</label>
+              <input type="checkbox" id="ctrl-rt-shade" checked />
+            </div>
+            <div class="inline-row" style="margin-top:6px;">
+              <span>计算步长</span>
+              <select id="ctrl-step-min">
+                <option value="1">1 分钟（国标精算）</option>
+                <option value="3">3 分钟（流畅均衡）</option>
+                <option value="5">5 分钟（极速预览）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="group-title">
+            <span>周边外部遮挡建筑（模拟扩展）</span>
+            <button class="btn light sm" id="btn-add-obs">+ 添加遮挡楼</button>
+          </div>
+          <div class="ctrl-card">
+            <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">
+              可临时在地块南侧/东侧/西侧添加拟建或现状周边楼栋，实时测试外部阴影对本地块日照的影响。
+            </div>
+            <div class="inline-row" style="gap:4px; margin-bottom:6px;">
+              <select id="obs-side" style="flex:1;">
+                <option value="S">东南路南侧 (+35m)</option>
+                <option value="W">西南路西侧 (+55m)</option>
+                <option value="E">地块东侧 (+25m)</option>
+              </select>
+              <input type="number" id="obs-h" value="40" min="6" max="100" step="3" style="width:62px;" title="高度(m)" />
+              <span style="font-size:11px;">m高</span>
+            </div>
+            <div id="obs-list"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER 3D VIEWPORT -->
+    <main class="viewport-wrap">
+      <div id="canvas-host"></div>
+      <div id="label-layer"></div>
+      <div id="win-tooltip"></div>
+
+      <!-- Floating Top Toolbar -->
+      <div class="vp-toolbar">
+        <div class="vp-group">
+          <button class="vp-btn" data-cam="iso">东南鸟瞰</button>
+          <button class="vp-btn" data-cam="top">总平正射</button>
+          <button class="vp-btn" data-cam="south">正南立面</button>
+          <button class="vp-btn" data-cam="west">西侧剖面</button>
+        </div>
+        <div class="vp-group">
+          <button class="vp-btn on-red" id="tog-ceiling">48m净空限高面</button>
+          <button class="vp-btn on" id="tog-heatmap">日照热力图</button>
+          <button class="vp-btn on" id="tog-shadows">实时阴影</button>
+          <button class="vp-btn on" id="tog-setback">退界红线</button>
+          <button class="vp-btn" id="tog-roadplane">沿路1:1.5控高</button>
+          <button class="vp-btn on" id="tog-labels">楼栋/间距标注</button>
+        </div>
+      </div>
+
+      <!-- Floating Heatmap Legend -->
+      <div class="sun-legend" id="sun-legend">
+        <div style="font-weight:700; color:var(--ink);">冬至日满窗日照热力图</div>
+        <div class="sun-legend-row"><span class="sw-box" style="background:#ef4444;"></span> &lt; 60 min 不达标</div>
+        <div class="sun-legend-row"><span class="sw-box" style="background:#f59e0b;"></span> 60 ~ 89 min 临界</div>
+        <div class="sun-legend-row"><span class="sw-box" style="background:#4ade80;"></span> 90 ~ 149 min 良好</div>
+        <div class="sun-legend-row"><span class="sw-box" style="background:#15803d;"></span> ≥ 150 min 充足</div>
+      </div>
+
+      <!-- Bottom Winter Solstice Time Scrubber -->
+      <div class="time-dock">
+        <div class="time-top">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn primary sm" id="btn-play-sun">▶ 播放日照</button>
+            <span class="time-readout" id="sun-time-txt">冬至 12:00</span>
+            <span class="time-solar-meta" id="sun-angle-txt">高度角 35.3° · 方位 0.0°</span>
+          </div>
+          <div class="time-quick">
+            <button data-hr="9.0">09:00</button>
+            <button data-hr="10.5">10:30</button>
+            <button data-hr="12.0">12:00</button>
+            <button data-hr="13.5">13:30</button>
+            <button data-hr="14.5">14:30</button>
+          </div>
+        </div>
+        <div class="time-track-wrap">
+          <div class="eff-band" id="eff-band"></div>
+          <input type="range" id="ctrl-sun-hour" min="8.0" max="16.0" step="0.05" value="12.0" />
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT COMPLIANCE DASHBOARD -->
+    <aside class="right-panel">
+      <div class="dash-header">
+        <div class="status-banner fail" id="dash-banner">
+          <span id="dash-banner-text">存在不达标项</span>
+          <span id="dash-banner-counts"></span>
+        </div>
+        <div class="kpi-mini-grid" id="kpi-grid"></div>
+      </div>
+
+      <!-- PINNED MULTI-SCHEME COMPARISON (ALWAYS VISIBLE ABOVE THE FOLD) -->
+      <div class="compare-pinned" id="compare-pinned">
+        <div class="compare-pinned-head">
+          <span class="compare-pinned-title">多方案指标实时对比 <span style="font-weight:400;font-size:10.5px;color:var(--muted);">(点击行切换)</span></span>
+          <div style="display:flex;gap:4px;">
+            <button class="btn light sm" id="btn-expand-compare">详表</button>
+            <button class="btn light sm" id="btn-toggle-compare">收起</button>
+          </div>
+        </div>
+        <div id="compare-table-wrap">
+          <table class="compare-table" id="compare-table">
+            <thead><tr><th>方案</th><th>标高</th><th>日照率</th><th>FAR</th><th>FAIL</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dash-scroll">
+        <div class="group-title">
+          <span>《上海市技术规定》逐条实时核查</span>
+          <span style="font-weight:400; font-size:10.5px;">点击项聚焦3D</span>
+        </div>
+        <div id="check-list"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- WIDE MULTI-SCHEME COMPARISON MODAL -->
+<div class="modal-backdrop" id="compare-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3>多方案核心指标横向对比（含当前实时调节状态）</h3>
+        <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">点击任意方案即可直接切换 3D 沙盘视图，或保存当前调整为新快照加入对比</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn primary sm" id="btn-modal-save-snap">+ 保存当前为快照</button>
+        <button class="btn sm" id="btn-close-compare">关闭 ✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <table class="modal-table" id="modal-compare-table">
+        <thead>
+          <tr>
+            <th>方案名称</th>
+            <th>各栋层数</th>
+            <th>层高 / 地坪</th>
+            <th>最高绝对标高 (余量)</th>
+            <th>冬至日照率</th>
+            <th>计容建面 (较基线Δ)</th>
+            <th>容积率 FAR</th>
+            <th>建筑密度</th>
+            <th>违规 / 预警</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<!-- __INLINE_DATA_PLACEHOLDER__ -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="solar_js.js"></script>
+<script src="compliance_js.js"></script>
+<script src="massing_js.js"></script>
+<script src="dxf_io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 > - 实验站首页：`https://chovy7519.github.io/micro-cim-ai-lab/`
 > - 01 号 3D 声学与控高仿真工作台：`https://chovy7519.github.io/micro-cim-ai-lab/01-urban-acoustic-workbench/`
 > - 02 号 3D 山地道路坡度与帕累托优化工作台：`https://chovy7519.github.io/micro-cim-ai-lab/02-mountain-road-grading-workbench/`
+> - 03 号 3D 住区日照、净空限高与自动强排工作台：`https://chovy7519.github.io/micro-cim-ai-lab/03-residential-sunlight-massing/`
 
 ## 为什么要建这个仓库？
 
@@ -64,6 +65,26 @@
 
 ---
 
+### [03 · 住区三维日照、机场净空控高与南边界自动强排工作台](./projects/03-residential-sunlight-massing/)
+
+![03 号住区日照合规与自动强排 3D 工作台实景](./docs/assets/p03-hero-3d-massing.png)
+
+- **全脱敏真实规划约束场景**：本地归零坐标系（`13,178.76 m²` 用地、`1×A1(440 m²) + 4×C1(320 m²)` 小高层、西南 40 m / 东南 10 m 道路红线、`602 m²` 北侧界外公共绿地与 MH 5001 机场净空控制面），不含任何原始商业 `.dwg`/`.dxf` 文件与真实地理定位信息。
+- **Python ↔ 浏览器 JS 0 误差双引擎**：内置上海冬至日 **1 分钟步长 3D 满窗日照求解器**（611 窗位双端误差 **`0 min`**，浏览器精算 `~0.5 s`）与 **14 项《上海市城市规划管理技术规定》逐条实时核查**（含 48 m 绝对/斜坡净空 WebGL 硬件裁剪、第 33 条离界与北侧公共绿地退让、第 49 条沿路 1:1.5 组合控高、第 50 条连续面宽及扣除不计容阳台精确计容标定）。
+- **边界平移 + 一键 0-FAIL 自动强排闭环**：
+  - **南边界沿主轴实时平移（`-35 m` 南扩 ~ `+30 m` 北缩）**：联动裁剪用地红线、平移东南支路与更新合法计容上限；
+  - **自动强排求解与弹性扫描**：一键生成 4 套 `0-FAIL / 100%` 冬至满窗日照强排方案（原界强排①可达 **`22,840 m² / FAR 1.7331`**，南扩 `-15 m` 可达 **`23,920 m² / 260 套`**），支持多方案置顶实时横评、宽屏详表对比与标准 CAD DXF 一键导出。
+
+| 南边界平移（-15m 南扩）自动强排与多方案实时对比 | 脱敏总平合规核查图（退界 / 间距 / 北侧公共绿地） |
+| :---: | :---: |
+| ![南边界平移强排](./docs/assets/p03-south-shift-massing.png) | ![总平合规核查图](./docs/assets/p03-site-compliance-plan.png) |
+
+| 冬至日各栋南立面逐层满窗日照热力图 | 48m 绝对限高竖向拆解与净空余量分析 |
+| :---: | :---: |
+| ![满窗日照热力图](./docs/assets/p03-sunlight-heatmap.png) | ![48m 限高竖向剖面](./docs/assets/p03-height-section.png) |
+
+---
+
 ## 仓库目录结构
 
 ```text
@@ -73,7 +94,8 @@ micro-cim-ai-lab/
 │   ├── assets/                                   # 展示截图与核心图册
 │   ├── 01-urban-acoustic-workbench/
 │   │   └── index.html                            # 01 号 100% 离线 3D 声学与控高工作台
-│   └── 02-mountain-road-grading-workbench/       # 02 号在线静态 3D 山地道路坡度工作台（含预计算 SciPy 帕累托极点）
+│   ├── 02-mountain-road-grading-workbench/       # 02 号在线静态 3D 山地道路坡度工作台（含预计算 SciPy 帕累托极点）
+│   └── 03-residential-sunlight-massing/          # 03 号 100% 离线 3D 住区日照、净空控高与自动强排工作台
 └── projects/
     ├── 01-urban-acoustic-workbench/              # 01 号项目完整源码、脱敏数据、图册与自检闭环
     │   ├── README.md
@@ -82,13 +104,20 @@ micro-cim-ai-lab/
     │   ├── data/                                 # 全脱敏独立三维场地 JSON + 9 份 CSV + 7 表活公式 Excel
     │   ├── charts/                               # 10 张可编辑矢量 SVG + 300 DPI PNG 图册
     │   └── verification/                         # 24/24 自检闭环报告与实拍截图
-    └── 02-mountain-road-grading-workbench/       # 02 号项目完整前后端源码、脱敏快照与自动化测试
+    ├── 02-mountain-road-grading-workbench/       # 02 号项目完整前后端源码、脱敏快照与自动化测试
+    │   ├── README.md                             # 项目技术文档与复现命令
+    │   ├── start.ps1                             # Windows 一键启动 FastAPI + Vite 脚本
+    │   ├── data/campus_site_desensitized.json    # 全脱敏山地三维地形与路网快照（免 DWG/AutoCAD 启动）
+    │   ├── backend/                              # Python FastAPI + SciPy 凸二次规划求解器 + 12 项 pytest
+    │   ├── frontend/                             # React 19 + Three.js + Zustand 60fps 空间雕塑工作台
+    │   └── scripts/build_static_demo.py          # 从脱敏快照一键重新生成 GitHub Pages 静态预计算数据
+    └── 03-residential-sunlight-massing/          # 03 号项目完整源码、脱敏模型、图册与 17 项单元测试
         ├── README.md                             # 项目技术文档与复现命令
-        ├── start.ps1                             # Windows 一键启动 FastAPI + Vite 脚本
-        ├── data/campus_site_desensitized.json    # 全脱敏山地三维地形与路网快照（免 DWG/AutoCAD 启动）
-        ├── backend/                              # Python FastAPI + SciPy 凸二次规划求解器 + 12 项 pytest
-        ├── frontend/                             # React 19 + Three.js + Zustand 60fps 空间雕塑工作台
-        └── scripts/build_static_demo.py          # 从脱敏快照一键重新生成 GitHub Pages 静态预计算数据
+        ├── core/                                 # Python 1 分钟日照、14 项法规核查与自动强排引擎
+        ├── web/                                  # Three.js 离线 3D 模拟器与浏览器端双引擎源码
+        ├── data/model/                           # 归零本地坐标脱敏场地 JSON 与核查 Bundle
+        ├── charts/ & reports/                    # 5 张同源诊断图册与 Markdown 合规核查报告
+        └── tests/                                # 17 项零 CAD 依赖单元测试 + JS 双引擎 0 误差校验
 ```
 
 ---
@@ -119,11 +148,22 @@ micro-cim-ai-lab/
    .\start.ps1
    ```
 
+### 03 号 · 住区三维日照、机场净空控高与自动强排工作台
+1. **直接体验（零安装）**：访问 GitHub Pages 或双击打开 `docs/03-residential-sunlight-massing/index.html` 即可 100% 离线运行。
+2. **全流程复算、双引擎一致性验证与 17 项单元测试**（无需 AutoCAD，直接由脱敏 JSON 复现）：
+   ```bash
+   cd projects/03-residential-sunlight-massing
+   pip install -r requirements.txt
+   python run_audit.py
+   python -m unittest discover -s tests -v
+   node tests/verify_js_consistency.mjs
+   ```
+
 ---
 
 ## 后续实践规划
 
-- `03` 住区日照与容积率遮挡实时反算微 CIM（Planned）
+- `03` ~~住区日照与容积率遮挡实时反算微 CIM~~（**已完成并发布** → [projects/03-residential-sunlight-massing](./projects/03-residential-sunlight-massing/)）
 - `04` 片区局地风环境与抬板架空层舒适度代理仿真（Planned）
 - `05` 社区慢行拓扑与 15 分钟生活圈设施选址推演（Planned）
 

@@ -1,0 +1,69 @@
+{
+  "project_name": "住区地块日照合规核查与自动强排 3D 模拟器（脱敏示例）",
+  "cad": {
+    "input_json": "data/model/site_geometry.json",
+    "accoreconsole_path": ""
+  },
+  "elevation": {
+    "ground_abs_m": 4.0,
+    "site_fill_m": 0.0,
+    "abs_height_limit_m": 48.0,
+    "limit_mode": "absolute",
+    "aviation_slope_enabled": false,
+    "aviation_slope_ratio": 20.0,
+    "aviation_rise_azimuth_deg": 218.8,
+    "aviation_ref_anchor": "parcel_center"
+  },
+  "vertical_defaults": {
+    "indoor_outdoor_diff_m": 0.45,
+    "first_floor_height_m": 3.10,
+    "is_stilt_ground": false,
+    "stilt_height_m": 4.20,
+    "standard_floor_height_m": 3.00,
+    "parapet_height_m": 1.20,
+    "rooftop_room_height_m": 3.60,
+    "rooftop_room_area_ratio": 0.10
+  },
+  "region": {
+    "zone": "outside_puxi_inner_ring",
+    "sub_zone": "between_inner_outer",
+    "lat": 31.2333,
+    "lon": 121.47,
+    "custom_far_limit": 2.0,
+    "custom_density_limit": 0.25,
+    "avg_unit_area_m2": 110.0,
+    "is_suburb_parking": true,
+    "exclude_non_far_balcony": true
+  },
+  "unit_types": {
+    "prototypes": [
+      {
+        "code": "A1",
+        "name": "小高层A1",
+        "min_face_width_m": 36.0,
+        "far_area_per_floor_m2": 440.0,
+        "footprint_base_area_m2": 440.0,
+        "units_per_floor": 4
+      },
+      {
+        "code": "C1",
+        "name": "小高层C1",
+        "min_face_width_m": 0.0,
+        "far_area_per_floor_m2": 320.0,
+        "footprint_base_area_m2": 320.0,
+        "units_per_floor": 4
+      }
+    ]
+  },
+  "sunlight": {
+    "declination_deg": -23.4333,
+    "window_sill_m": 0.90,
+    "window_width_m": 1.80,
+    "window_sample_spacing_m": 3.60,
+    "min_incidence_deg": 15.0,
+    "step_minutes": 1,
+    "required_continuous_min": 60,
+    "full_window_mode": true,
+    "include_rooftop_shade": true
+  }
+}

@@ -266,9 +266,10 @@
         <span>Micro-CIM AI Lab</span>
       </div>
       <nav class="nav-links">
-        <a href="#module-01">01 声学控高工作台</a>
-        <a href="#module-02">02 山地道路坡度工作台</a>
-        <a href="#gallery">核心图册与实景</a>
+        <a href="#module-03">03 日照强排</a>
+        <a href="#module-02">02 山地坡度</a>
+        <a href="#module-01">01 声学控高</a>
+        <a href="#gallery">核心图册</a>
         <a href="#roadmap">后续方向</a>
         <a href="https://github.com/chovy7519/micro-cim-ai-lab" target="_blank" rel="noopener">GitHub 源码</a>
       </nav>
@@ -283,16 +284,55 @@
         传统 CIM 往往是重型 GIS 与市政数据底座，很难介入方案推演期的高频修改。这个实验仓库记录建筑师与城市规划师在 AI 辅助下搭建轻量级微 CIM 的实际案例：直接基于项目三维几何与物理规范内核，在浏览器端离线实时重算，让降噪、控高、山地道路坡度与空间决策有据可查。
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="./02-mountain-road-grading-workbench/">▶ 启动 02 号山地道路坡度工作台</a>
-        <a class="btn btn-ghost" href="./01-urban-acoustic-workbench/index.html">▶ 启动 01 号 3D 声学与控高工作台</a>
-        <a class="btn btn-ghost" href="https://github.com/chovy7519/micro-cim-ai-lab" target="_blank" rel="noopener">查看完整源码与脱敏数据</a>
+        <a class="btn btn-primary" href="./03-residential-sunlight-massing/index.html">▶ 启动 03 号日照与强排工作台</a>
+        <a class="btn btn-ghost" href="./02-mountain-road-grading-workbench/">▶ 启动 02 号山地坡度工作台</a>
+        <a class="btn btn-ghost" href="./01-urban-acoustic-workbench/index.html">▶ 启动 01 号声学控高工作台</a>
+        <a class="btn btn-ghost" href="https://github.com/chovy7519/micro-cim-ai-lab" target="_blank" rel="noopener">查看完整源码</a>
       </div>
     </div>
+
+    <section id="module-03">
+      <div class="sec-head">
+        <h2>03 · 住区三维日照、机场净空控高与南边界自动强排工作台</h2>
+        <span>最新上线 · 100% 离线浏览器运行 · 611 窗位 Python/JS 双引擎 0 误差</span>
+      </div>
+      <div class="featured">
+        <div class="featured-media">
+          <img src="./assets/p03-hero-3d-massing.png" alt="03 号住区日照合规与自动强排 3D 模拟器" data-zoom />
+        </div>
+        <div class="featured-body">
+          <div>
+            <div class="mod-tag">Module 03 · Solar Compliance, Aviation OLS &amp; Automated Massing</div>
+            <h3>从 1 分钟冬至满窗日照、48m 净空三维切片到南边界平移与一键 0-FAIL 自动强排</h3>
+            <p>
+              围绕《上海市城市规划管理技术规定》14 项核心条款打造全脱敏 3D 强排仿真工作台：实时校核冬至满窗日照、MH 5001 机场净空水平面/三维斜坡面（WebGL 硬件斜切）、北侧界外公共绿地退让、沿路 1:1.5 组合控高与扣除不计容阳台精确计容。支持沿主轴实时平移地块南边界（-35m ~ +30m）并一键反算 4 套 0-FAIL 自动强排方案与多方案横评。
+            </p>
+            <div class="chips">
+              <span class="chip">1 分钟满窗日照 (0 min 误差)</span>
+              <span class="chip">14 项上海技术规定实时核查</span>
+              <span class="chip">MH 5001 三维斜坡限高切片</span>
+              <span class="chip">南边界沿主轴平移强排</span>
+              <span class="chip">扣阳台精确计容 &amp; 户型套数</span>
+              <span class="chip">一键导出标准 CAD DXF</span>
+            </div>
+            <div class="kpi-strip">
+              <div class="kpi-item"><strong>611 / 611</strong><small>窗位双端 0 min 误差一致</small></div>
+              <div class="kpi-item"><strong>0 FAIL · 100%</strong><small>4 套自动强排冬至全达标</small></div>
+              <div class="kpi-item"><strong>1.733 / 22,840</strong><small>原界自动强排最大合法 FAR</small></div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./03-residential-sunlight-massing/index.html">▶ 启动 03 号 3D 强排工作台</a>
+            <a class="btn btn-ghost" href="https://github.com/chovy7519/micro-cim-ai-lab/tree/main/projects/03-residential-sunlight-massing" target="_blank" rel="noopener">浏览项目目录</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section id="module-02">
       <div class="sec-head">
         <h2>02 · 山地道路纵坡多物理场仿真、凸帕累托优化与实时竖向雕塑工作台</h2>
-        <span>最新上线 · 60fps 弹性雕塑 &amp; 凸帕累托流形 · 四维物理场耦合</span>
+        <span>已完成 · 60fps 弹性雕塑 &amp; 凸帕累托流形 · 四维物理场耦合</span>
       </div>
       <div class="featured">
         <div class="featured-media dark-stage">
@@ -372,6 +412,20 @@
       </div>
       <div class="grid-2">
         <div class="card">
+          <img src="./assets/p03-south-shift-massing.png" alt="03 号南边界平移与自动强排实时对比" data-zoom />
+          <div class="card-cap">
+            <h4>03 · 南边界沿主轴平移（-15m 南扩）与自动强排横评</h4>
+            <p>实时联动裁剪红线与东南道路红线，自动生成 5 栋全 13F 零违规强排（23,920 m² / 260 套）并置顶横评。</p>
+          </div>
+        </div>
+        <div class="card">
+          <img src="./assets/p03-site-compliance-plan.png" alt="03 号脱敏总平合规核查图" data-zoom />
+          <div class="card-cap">
+            <h4>03 · 脱敏总平合规核查图（退界 / 间距 / 北侧公共绿地）</h4>
+            <p>本地归零坐标系下自动标注 12m/15m 退界包络、602 m² 北侧界外公共绿地及东侧 11.76m 压线告警。</p>
+          </div>
+        </div>
+        <div class="card">
           <img class="dark-bg" src="./assets/p02-lens-hydrology.png" alt="02 号项目三维雨水汇流与凹点内涝透镜" data-zoom />
           <div class="card-cap">
             <h4>02 · 三维雨水汇流与 V 型凹点内涝透镜</h4>
@@ -422,10 +476,10 @@
         <span>持续围绕设计阶段高频痛点迭代</span>
       </div>
       <div class="grid-3">
-        <div class="road-card">
-          <span class="road-status">Planned · 03</span>
-          <h4>住区日照与遮挡实时反算工作台</h4>
-          <p>面向容积率与楼间距推演，在浏览器端基于真实 3D 体量实时计算大寒/冬至日照时数并反推允许建筑高度。</p>
+        <div class="road-card" style="border-style: solid; border-color: var(--accent); background: var(--accent-soft);">
+          <span class="road-status" style="background: var(--accent); color: #fff;">Released · 03</span>
+          <h4>住区日照、净空限高与自动强排工作台</h4>
+          <p>已完成上线：浏览器端 1 分钟步长冬至满窗日照、14 项上海技术规定实时核查、南边界沿轴平移与一键 0-FAIL 自动强排。</p>
         </div>
         <div class="road-card">
           <span class="road-status">Planned · 04</span>
