@@ -1,0 +1,26 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node & Logs
+node_modules/
+*.log
+
+# Large local intermediate compute caches (re-generable via scripts/run_compute.mjs)
+projects/*/data/computed/
+
+# Raw client CAD / SketchUp files (excluded to protect project copyright)
+*.dwg
+*.dxf
+*.skp
+*.skb

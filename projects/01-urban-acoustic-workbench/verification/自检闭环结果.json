@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-12-21T11:18:33.412Z",
+  "total": 24,
+  "passed": 24,
+  "checks": [
+    {
+      "name": "Maekawa正交解析解",
+      "pass": true,
+      "detail": "delta=1.108690125 m, exact=1.108690125 m, err=0.00e+0"
+    },
+    {
+      "name": "Maekawa强斜交三维Fermat展开解析解",
+      "pass": true,
+      "detail": "delta=0.845481565 m, exact=0.845481565 m, err=0.00e+0"
+    },
+    {
+      "name": "Maekawa 4%纵坡倾斜三维线段解析解",
+      "pass": true,
+      "detail": "delta=0.060739581 m, opt=0.060739581 m, err=1.42e-14"
+    },
+    {
+      "name": "屏障声影100%落在北侧住区侧",
+      "pass": true,
+      "detail": "W2昼均 S1=63 dB -> S3=55.5 dB (净降 -7.50 dB)"
+    },
+    {
+      "name": "收费站双向出站加速存在真实+dB热点",
+      "pass": true,
+      "detail": "西向出站峰值 +1.18 dB, 东向出站峰值 +0.51 dB"
+    },
+    {
+      "name": "昼夜货车比差异驱动昼夜差空间分异",
+      "pass": true,
+      "detail": "高速主导区W2昼夜差=2.2 dB vs 高架邻近区E2昼夜差=3.4 dB"
+    },
+    {
+      "name": "东南立交6条匝道与住宅净距≥200 m",
+      "pass": true,
+      "detail": "6条卫星复刻匝道, 最小净距=211.1 m (4条全高架匝道 Z=+8.51~16.51 m; 西侧2条引坡起点顺接高速 Z=+1.37/+1.44 m 防架空断开)"
+    },
+    {
+      "name": "三干线主次研判(南侧高速绝对主导)",
+      "pass": true,
+      "detail": "南侧高速能量占比 昼=97.62%, 夜=98.98%"
+    },
+    {
+      "name": "方案S1分段按需逻辑",
+      "pass": true,
+      "detail": "高架/立交免屏=true, Z4免设=true, Z2设屏=none"
+    },
+    {
+      "name": "方案S2分段按需逻辑",
+      "pass": true,
+      "detail": "高架/立交免屏=true, Z4免设=true, Z2设屏=none"
+    },
+    {
+      "name": "方案S3分段按需逻辑",
+      "pass": true,
+      "detail": "高架/立交免屏=true, Z4免设=true, Z2设屏=vertical"
+    },
+    {
+      "name": "方案S4分段按需逻辑",
+      "pass": true,
+      "detail": "高架/立交免屏=true, Z4免设=true, Z2设屏=vertical"
+    },
+    {
+      "name": "方案S5分段按需逻辑",
+      "pass": true,
+      "detail": "高架/立交免屏=true, Z4免设=true, Z2设屏=vertical"
+    },
+    {
+      "name": "方案S6分段按需逻辑",
+      "pass": true,
+      "detail": "高架/立交免屏=true, Z4免设=true, Z2设屏=semi_enclosed"
+    },
+    {
+      "name": "方案S4全区138栋全层昼夜≤60.0 dB",
+      "pass": true,
+      "detail": "昼=138/138 (峰60 dB), 夜=138/138 (峰59.2 dB), 建面留存=87.2%"
+    },
+    {
+      "name": "方案S5全区138栋全层昼夜≤60.0 dB",
+      "pass": true,
+      "detail": "昼=138/138 (峰60 dB), 夜=138/138 (峰59.51 dB), 建面留存=94.3%"
+    },
+    {
+      "name": "方案S6全区138栋全层昼夜≤60.0 dB",
+      "pass": true,
+      "detail": "昼=138/138 (峰59.75 dB), 夜=138/138 (峰58.7 dB), 建面留存=97.2%"
+    },
+    {
+      "name": "浏览器S1昼间初始化与CSV完全一致",
+      "pass": true,
+      "detail": "HUD=52.8%|100.0%|60.4 / 71.5"
+    },
+    {
+      "name": "预设按钮不突出预算且四大板块含造价参考",
+      "pass": true,
+      "detail": "hasCapexCard=true, zScale=1.0"
+    },
+    {
+      "name": "界面彻底无外窗隔声/室内卧室/音频试听残留",
+      "pass": true,
+      "detail": "hasWindow=false, hasAudio=false"
+    },
+    {
+      "name": "浏览器S5预设切换与CSV完全一致",
+      "pass": true,
+      "detail": "HUD=100.0%|94.3%|51.4 / 60.0"
+    },
+    {
+      "name": "浏览器S6预设切换与CSV完全一致",
+      "pass": true,
+      "detail": "HUD=100.0%|97.2%|50.2 / 59.8"
+    },
+    {
+      "name": "含数据面板一体化高清PNG导出(≥2400px)",
+      "pass": true,
+      "detail": "实测分辨率=2400x1320"
+    },
+    {
+      "name": "无头浏览器全程零控制台错误",
+      "pass": true,
+      "detail": "errors=0"
+    }
+  ],
+  "compositeDims": "2400x1320",
+  "consoleErrors": []
+}

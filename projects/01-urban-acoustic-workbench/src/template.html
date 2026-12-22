@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>住区规划导向 · 三维交通噪声与控高优化交互式仿真工作台</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <!-- 3D WebGL Architectural Canvas -->
+  <div id="viewport"></div>
+
+  <!-- Top Studio Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">3D</div>
+      <div>
+        <div class="brand-title">住区规划导向 · 三维交通噪声与控高优化仿真工作台</div>
+        <div class="brand-sub">GB 3096-2008 2类达标 · HJ 2.4-2021 · ISO 9613-2 · Exact Maekawa Web Worker</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="parity-badge" class="status-pill">初始化物理引擎...</span>
+      <span id="solver-status" class="status-pill">就绪</span>
+      <select id="sel-facade-mode" class="chip-btn" title="建筑立面材质模式">
+        <option value="acoustic">立面: 声级着色</option>
+        <option value="studio_white">立面: 建筑素模</option>
+      </select>
+      <select id="sel-zscale" class="chip-btn" title="竖向比例（默认严格1:1真实米制）">
+        <option value="1.0" selected>比例 1.0x (真实1:1)</option>
+        <option value="1.5">比例 1.5x</option>
+        <option value="2.0">比例 2.0x</option>
+      </select>
+      <button id="btn-export-png" class="chip-btn" title="导出3D视角+核心数据面板+图例合成高清PNG，直接插入Word/PPT">📷 导出高清图</button>
+      <button id="btn-theme" class="chip-btn">🌙 切换夜间声场</button>
+      <button id="btn-toggle-panels" class="chip-btn">◫ 隐显面板</button>
+    </div>
+  </header>
+
+  <!-- Left 5-Dimension Control Studio -->
+  <aside id="left-panel" class="left-panel">
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="traffic">交通声源</button>
+      <button class="tab-btn" data-tab="barrier">声屏障</button>
+      <button class="tab-btn" data-tab="landscape">隔音景观</button>
+      <button class="tab-btn" data-tab="arch">建筑规划</button>
+      <button class="tab-btn" data-tab="tools">剖面导出</button>
+    </div>
+
+    <div class="panel-scroll">
+      <!-- TAB 1: TRAFFIC & SOUND SOURCES -->
+      <div id="tab-traffic" class="tab-pane active">
+        <div class="sec-card">
+          <div class="sec-title">一键规划预设方案 <span class="sec-tag">高速分段施策 · 高架/立交免屏</span></div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="S1">S1 现状基准<small>普通沥青 · 原规划</small></button>
+            <button class="preset-btn" data-preset="S2">S2 生态景观<small>临区土丘 + OGFC</small></button>
+            <button class="preset-btn" data-preset="S3">S3 分段工程<small>Z0–Z3设屏对照</small></button>
+            <button class="preset-btn has-opt" data-preset="S4">S4 协同控高<small>分段折臂 + 控高</small></button>
+            <button class="preset-btn rec has-opt" data-preset="S5">S5 核心保容<small>★推荐 · Z1半罩</small></button>
+            <button class="preset-btn has-opt" data-preset="S6">S6 极致保容<small>双核心半罩 · 局调</small></button>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">评价时段与气象路面 <span class="sec-tag">GB 3096 2类为主</span></div>
+          <div class="seg-group" style="margin-bottom:8px;">
+            <button class="seg-btn active" data-period="day">昼间 (≤60)</button>
+            <button class="seg-btn" data-period="night">夜间 (≤50)</button>
+            <button class="seg-btn" data-period="peak">早晚高峰</button>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">路面声学类型</span></div>
+            <select id="sel-pav" class="ui-select">
+              <option value="asphalt">普通密实沥青路面 AC-13 (0.0 dB)</option>
+              <option value="sma">SMA 低噪声沥青玛蹄脂 (-2.0 dB)</option>
+              <option value="ogfc">双层排水超静多孔路面 OGFC (-3.5 dB)</option>
+            </select>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">降噪路面铺装范围</span><span id="val-pav-len" class="ctrl-val">0 m</span></div>
+            <select id="sel-pav-scope" class="ui-select">
+              <option value="res_core">仅临住区核心段 Z1+Z3 (1.98 km)</option>
+              <option value="res_ext">临住区+防漏/收费站段 Z0–Z3 (2.66 km · 推荐)</option>
+              <option value="all_trunks">全干线含立交与东侧高架 (5.13 km)</option>
+            </select>
+          </div>
+          <label class="toggle-row">
+            <span>夜间逆温气象敏感性 (+1.0~2.4 dB)</span>
+            <input type="checkbox" id="chk-inv" checked />
+          </label>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">南侧高速交通参数 <span class="sec-tag">主导噪源 · 含4%爬坡</span></div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">双向小时流量</span><span id="val-g50-flow" class="ctrl-val">4500 辆/h</span></div>
+            <input type="range" id="sl-g50-flow" min="400" max="8000" step="50" value="4500" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">大货车占比 (昼12%/夜36%)</span><span id="val-g50-hv" class="ctrl-val">12%</span></div>
+            <input type="range" id="sl-g50-hv" min="0" max="55" step="1" value="12" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">自由流车速</span><span id="val-g50-spd" class="ctrl-val">80 km/h</span></div>
+            <input type="range" id="sl-g50-spd" min="40" max="120" step="5" value="80" />
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">收费站三段非匀速加速模型 <span class="sec-tag">双向热点</span></div>
+          <label class="toggle-row">
+            <span>启用三段加减速模型（关闭即自由流）</span>
+            <input type="checkbox" id="chk-toll" checked />
+          </label>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">ETC 通道比例</span><span id="val-etc" class="ctrl-val">72%</span></div>
+            <input type="range" id="sl-etc" min="20" max="100" step="2" value="72" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">出站全油门加速强度</span><span id="val-accel" class="ctrl-val">0.50x</span></div>
+            <input type="range" id="sl-accel" min="0" max="1.5" step="0.05" value="0.50" />
+          </div>
+          <button id="btn-toll-delta" class="chip-btn" style="width:100%;margin-top:4px;">⚡ 一键叠加收费站 ΔL（三段 vs 自由流）</button>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">东侧高架路 (N→S) 与立交匝道 <span class="sec-tag">Z=+11~16.5m</span></div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">东侧高架双向流量</span><span id="val-jm-flow" class="ctrl-val">4000 辆/h</span></div>
+            <input type="range" id="sl-jm-flow" min="200" max="7500" step="50" value="4000" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">东侧高架大货车占比 (禁货)</span><span id="val-jm-hv" class="ctrl-val">2%</span></div>
+            <input type="range" id="sl-jm-hv" min="0" max="30" step="1" value="2" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">东侧高架车速</span><span id="val-jm-spd" class="ctrl-val">70 km/h</span></div>
+            <input type="range" id="sl-jm-spd" min="40" max="100" step="5" value="70" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">东南双环立交6匝道总流量</span><span id="val-rmp-flow" class="ctrl-val">1300 辆/h</span></div>
+            <input type="range" id="sl-rmp-flow" min="100" max="3000" step="50" value="1300" />
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SOUND BARRIERS (5-ZONE SEGMENTED 3D MORPHING!) -->
+      <div id="tab-barrier" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-title">南侧高速分段按需声屏障 <span id="lbl-g50-bar-len" class="sec-tag">实建 0m / 3137m</span></div>
+          <div class="info-note">
+            按对规划住区的影响程度分 5 段独立配置：Z0–Z3 覆盖规划住区及防斜向漏声段（含 Z2 收费站现状段），Z4 东端立交无住宅区免设屏，3D 实体实时联动。
+          </div>
+          <div class="seg-group" style="margin-bottom:6px;">
+            <button id="btn-z-smart" class="seg-btn">精准分级</button>
+            <button id="btn-z-core" class="seg-btn">仅Z1半罩</button>
+            <button id="btn-z-uniform" class="seg-btn">全线对照</button>
+            <button id="btn-z-clear" class="seg-btn">全段清空</button>
+          </div>
+          <div class="zone-list">
+            <!-- Z0 -->
+            <div class="zone-row" data-zrow="Z0">
+              <div class="zone-head"><span>Z0 远西防漏段 (340m)</span><span class="zone-badge mid">W1西端防漏</span></div>
+              <div class="zone-ctrls">
+                <select class="ui-select" data-zbt="Z0">
+                  <option value="none">无屏(1m栏)</option>
+                  <option value="vertical">直立吸声屏</option>
+                  <option value="cantilever">顶部折臂屏</option>
+                  <option value="semi_enclosed">半封闭弧罩</option>
+                </select>
+                <div class="zone-h-wrap"><input type="range" data-zbh="Z0" min="1.0" max="6.5" step="0.5" value="1.0" /><span class="zone-h-val" data-zhv="Z0">1.0m</span></div>
+              </div>
+            </div>
+            <!-- Z1 -->
+            <div class="zone-row zone-core" data-zrow="Z1">
+              <div class="zone-head"><span>Z1 W1–W3核心段 (1320m)</span><span class="zone-badge high">重度 · 主配区</span></div>
+              <div class="zone-ctrls">
+                <select class="ui-select" data-zbt="Z1">
+                  <option value="none">无屏(1m栏)</option>
+                  <option value="vertical">直立吸声屏</option>
+                  <option value="cantilever">顶部折臂屏</option>
+                  <option value="semi_enclosed">半封闭弧罩</option>
+                </select>
+                <div class="zone-h-wrap"><input type="range" data-zbh="Z1" min="1.0" max="6.5" step="0.5" value="1.0" /><span class="zone-h-val" data-zhv="Z1">1.0m</span></div>
+              </div>
+            </div>
+            <!-- Z2 -->
+            <div class="zone-row" data-zrow="Z2">
+              <div class="zone-head"><span>Z2 收费站/现状段 (341m)</span><span class="zone-badge mid">防斜向漏声</span></div>
+              <div class="zone-ctrls">
+                <select class="ui-select" data-zbt="Z2">
+                  <option value="none">无屏(1m栏)</option>
+                  <option value="vertical">直立吸声屏</option>
+                  <option value="cantilever">顶部折臂屏</option>
+                  <option value="semi_enclosed">半封闭弧罩</option>
+                </select>
+                <div class="zone-h-wrap"><input type="range" data-zbh="Z2" min="1.0" max="6.5" step="0.5" value="1.0" /><span class="zone-h-val" data-zhv="Z2">1.0m</span></div>
+              </div>
+            </div>
+            <!-- Z3 -->
+            <div class="zone-row zone-core" data-zrow="Z3">
+              <div class="zone-head"><span>Z3 E1东住区段 (658m)</span><span class="zone-badge mid">中度 · 适度配</span></div>
+              <div class="zone-ctrls">
+                <select class="ui-select" data-zbt="Z3">
+                  <option value="none">无屏(1m栏)</option>
+                  <option value="vertical">直立吸声屏</option>
+                  <option value="cantilever">顶部折臂屏</option>
+                  <option value="semi_enclosed">半封闭弧罩</option>
+                </select>
+                <div class="zone-h-wrap"><input type="range" data-zbh="Z3" min="1.0" max="6.5" step="0.5" value="1.0" /><span class="zone-h-val" data-zhv="Z3">1.0m</span></div>
+              </div>
+            </div>
+            <!-- Z4 -->
+            <div class="zone-row zone-skip" data-zrow="Z4">
+              <div class="zone-head"><span>Z4 东端立交段 (479m)</span><span class="zone-badge low">无住宅 · 免设</span></div>
+              <div class="zone-ctrls">
+                <select class="ui-select" data-zbt="Z4">
+                  <option value="none">无屏(1m栏)</option>
+                  <option value="vertical">直立吸声屏</option>
+                  <option value="cantilever">顶部折臂屏</option>
+                  <option value="semi_enclosed">半封闭弧罩</option>
+                </select>
+                <div class="zone-h-wrap"><input type="range" data-zbh="Z4" min="1.0" max="6.5" step="0.5" value="1.0" /><span class="zone-h-val" data-zhv="Z4">1.0m</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="fold-card">
+          <summary><span>东侧高架与东南立交声屏障（免设对照）</span><span class="sec-tag">默认不设屏</span></summary>
+          <div style="margin-top:8px;">
+            <div class="info-note">
+              实算南侧高速能量占比 >97%（对 W1–E1 主导优势 +11~35 dB），E2 无屏昼峰仍 ≤60 dB；东侧高架 (1,993m) 与东南立交 (3,879m) 免设声屏障即可满足达标，此处保留供探索。
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-head"><span class="ctrl-label">东侧高架西侧声屏障 (1,993m)</span><span id="val-jm-bh" class="ctrl-val">1.0 m</span></div>
+              <select id="sel-jm-bt" class="ui-select" style="margin-bottom:5px;">
+                <option value="none">无声屏障（仅1.0m防撞墙）</option>
+                <option value="vertical">直立吸声百叶+透明屏</option>
+                <option value="cantilever">顶部折臂吸声屏</option>
+                <option value="semi_enclosed">半封闭弧形吸声罩</option>
+              </select>
+              <input type="range" id="sl-jm-bh" min="1.0" max="6.5" step="0.1" value="1.0" />
+            </div>
+            <div class="ctrl-row" style="margin-top:6px;">
+              <div class="ctrl-head"><span class="ctrl-label">东南立交 6 匝道声屏障 (3,879m)</span><span id="val-rmp-bh" class="ctrl-val">1.0 m</span></div>
+              <select id="sel-rmp-bt" class="ui-select" style="margin-bottom:5px;">
+                <option value="none">无声屏障（1.0m护栏）</option>
+                <option value="vertical">直立吸声屏</option>
+                <option value="cantilever">顶部折臂屏</option>
+                <option value="semi_enclosed">半封闭弧形罩</option>
+              </select>
+              <input type="range" id="sl-rmp-bh" min="1.0" max="5.5" step="0.1" value="1.0" />
+            </div>
+          </div>
+        </details>
+
+        <button class="chip-btn primary" data-cutaway="1" style="width:100%;padding:8px;">🔬 打开节点①：声屏障3D构造与声波粒子剖析台</button>
+      </div>
+
+      <!-- TAB 3: SOUNDPROOF LANDSCAPE (ZONED BERM + FOREST!) -->
+      <div id="tab-landscape" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-title">0-树木隔音绿带情景一键对比 <span class="sec-tag">22块 · 27.72 ha</span></div>
+          <div class="seg-group">
+            <button class="seg-btn" data-greenmode="bare">剥离裸地</button>
+            <button class="seg-btn active" data-greenmode="existing">现状 0-树木</button>
+            <button class="seg-btn" data-greenmode="upgrade">精准生态升级</button>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">土丘与坡顶屏实施区段 <span id="lbl-berm-len" class="sec-tag">实建 0 m</span></div>
+          <div class="chk-grid">
+            <label class="chk-pill"><input type="checkbox" id="chk-bm-Z1" />Z1 W1–W3 (1260m)</label>
+            <label class="chk-pill"><input type="checkbox" id="chk-bm-Z3" />Z3 E1东段 (616m)</label>
+            <label class="chk-pill"><input type="checkbox" id="chk-bm-Z2" />Z2 现状区 (341m)</label>
+            <label class="chk-pill"><input type="checkbox" id="chk-bm-jm" />东侧高架 (1168m)</label>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">生态隔音土丘高度 (0–4.5 m)</span><span id="val-berm-h" class="ctrl-val">0.0 m</span></div>
+            <input type="range" id="sl-berm-h" min="0" max="4.5" step="0.1" value="0" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">坡顶生态景观声障 (0–2.5 m)</span><span id="val-crest-h" class="ctrl-val">0.0 m</span></div>
+            <input type="range" id="sl-crest-h" min="0" max="2.5" step="0.1" value="0" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">实测常绿香樟+灌木冠高 (6–15 m)</span><span id="val-canopy-h" class="ctrl-val">10.5 m</span></div>
+            <input type="range" id="sl-canopy-h" min="6" max="15" step="0.5" value="10.5" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">阔叶冠层+临路绿篱密闭度</span><span id="val-canopy-d" class="ctrl-val">72%</span></div>
+            <input type="range" id="sl-canopy-d" min="10" max="100" step="5" value="72" />
+          </div>
+          <p style="font-size:10px;color:var(--text-muted);line-height:1.45;margin-top:6px;">
+            注：按需勾选土丘实施区段，非住区绿带保持现状 10.5 m 常绿香樟与浓密灌木绿篱。
+          </p>
+        </div>
+
+        <button class="chip-btn primary" data-cutaway="2" style="width:100%;padding:8px;">🌲 打开节点②：生态土丘+复层林带3D断面剖析台</button>
+      </div>
+
+      <!-- TAB 4: ARCHITECTURE, HEIGHT OPTIMIZER & PODIUM PLANNING -->
+      <div id="tab-arch" class="tab-pane">
+        <div class="sec-card opt-card">
+          <div class="sec-title">🎯 住宅控高自动求解 <span class="sec-tag">2类 ≤60 dB 规划工具</span></div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">目标声级上限</span></div>
+            <div class="seg-group">
+              <button class="seg-btn active" data-opt-target="60">60 dB (2类昼)</button>
+              <button class="seg-btn" data-opt-target="55">55 dB (严格)</button>
+              <button class="seg-btn" data-opt-target="50">50 dB (2类夜)</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">达标约束口径</span></div>
+            <div class="seg-group">
+              <button class="seg-btn active" data-opt-mode="all_floors">每层峰值 ≤ 目标</button>
+              <button class="seg-btn" data-opt-mode="bldg_mean">单栋均值 ≤ 目标</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">最低保留层数</span></div>
+            <div class="seg-group">
+              <button class="seg-btn active" data-opt-minfl="1">≥ 1F</button>
+              <button class="seg-btn" data-opt-minfl="4">≥ 4F</button>
+              <button class="seg-btn" data-opt-minfl="6">≥ 6F</button>
+            </div>
+          </div>
+          <label class="toggle-row" style="margin-bottom:6px;">
+            <span>昼夜联合校验（每栋昼夜包络均达标）</span>
+            <input type="checkbox" id="chk-opt-both" checked />
+          </label>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-auto-opt" class="chip-btn primary" style="flex:1.45;padding:6px 8px;">🎯 一键计算允许层高</button>
+            <button id="btn-reset-floors" class="chip-btn" style="flex:1;padding:6px 6px;">↺ 恢复原规划</button>
+          </div>
+          <div id="opt-result-box" class="opt-result">
+            基于当前声屏障、土丘与路面参数，三维迭代自洽求解 138 栋住宅每栋最高允许层数并即时重塑 3D 沙盘。
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">5 块抬板高度实时推演 <span class="sec-tag">133栋抬板住宅联动</span></div>
+          <div class="seg-group">
+            <button class="seg-btn" data-podium="0">0m 取消</button>
+            <button class="seg-btn" data-podium="4">4m 抬板</button>
+            <button class="seg-btn active" data-podium="6">6m 现状</button>
+            <button class="seg-btn" data-podium="8">8m 抬板</button>
+          </div>
+          <p style="font-size:10.5px;color:var(--text-muted);margin-top:6px;line-height:1.45;">
+            调整抬板标高将同步升降 W1–E2 全部 133 栋抬板住宅基底标高，直观对比不同抬板高度对各楼层受噪的影响。
+          </p>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">中部临路现状区 (EX-M1) 遮挡与更新推演 <span class="sec-tag">38栋现状实景</span></div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">EX-M1 前排建筑高度比例</span><span id="val-exm1-sc" class="ctrl-val">100% (现状实景)</span></div>
+            <input type="range" id="sl-exm1-sc" min="0" max="150" step="5" value="100" />
+          </div>
+          <p style="font-size:10.5px;color:var(--text-muted);line-height:1.45;">
+            中部地块含 38 栋现状建筑（EX-M1 17栋 / EX-M2 12栋 / EX-M3 9栋）。拖至 0% 可剥离前排查看对照，拖至 125–150% 推演临路更新对二排的强化遮挡。
+          </p>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">片区 / 整盘建筑层数手动推演 <span class="sec-tag">或点击任意楼栋</span></div>
+          <div class="ctrl-row">
+            <select id="sel-cluster-target" class="ui-select">
+              <option value="ALL">整片区全部 138 栋住宅</option>
+              <option value="W1">W1 西一抬板住区 (17栋)</option>
+              <option value="W2">W2 西二抬板住区 (32栋)</option>
+              <option value="W3">W3 西三抬板住区 (32栋)</option>
+              <option value="E1">E1 东一抬板住区 (28栋)</option>
+              <option value="E2">E2 东二抬板住区 (24栋)</option>
+              <option value="N1">N1 北侧非抬板住宅 (5栋)</option>
+            </select>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">批量调整住宅层数 (1F–24F)</span><span id="val-cluster-fl" class="ctrl-val">11F</span></div>
+            <input type="range" id="sl-cluster-fl" min="1" max="24" step="1" value="11" />
+          </div>
+        </div>
+
+        <button class="chip-btn primary" data-cutaway="3" style="width:100%;padding:8px;">🏢 打开节点③：6m抬板声影与住宅控高3D剖析台</button>
+      </div>
+
+      <!-- TAB 5: LIVE CROSS-SECTION, SNAPSHOTS & DATA EXPORT -->
+      <div id="tab-tools" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-title">水平热力面与动态三维垂直剖切面</div>
+          <label class="toggle-row">
+            <span>显示水平声场热力面</span>
+            <input type="checkbox" id="chk-hm-vis" checked />
+          </label>
+          <div class="ctrl-row" style="margin-top:4px;">
+            <select id="sel-hm-mode" class="ui-select">
+              <option value="abs">绝对声级分布 Leq [dB(A)]</option>
+              <option value="delta_s1">相对现状 S1 降噪幅度 ΔL (dB)</option>
+              <option value="delta_toll">收费站三段模型 vs 自由流 ΔL (+dB热点)</option>
+              <option value="delta_tree">0-树木隔音景观净贡献 ΔL (较裸地)</option>
+            </select>
+          </div>
+          <div class="seg-group" style="margin:6px 0 8px;">
+            <button class="seg-btn" data-zslice="1.5">1.5m</button>
+            <button class="seg-btn active" data-zslice="7.5">7.5m抬板</button>
+            <button class="seg-btn" data-zslice="18">18m中层</button>
+            <button class="seg-btn" data-zslice="33">33m高层</button>
+          </div>
+          <label class="toggle-row" style="border-top:1px solid var(--border);padding-top:6px;">
+            <span>启用实时可拖拽三维垂直剖切面</span>
+            <input type="checkbox" id="chk-section" />
+          </label>
+          <div class="ctrl-row" style="margin-top:5px;">
+            <select id="sel-sec-orient" class="ui-select">
+              <option value="g50">垂直南侧高速剖切（扫过W1→W3→中部现状EX-M1/M2→E1）</option>
+              <option value="jiamin">垂直东侧高架剖切（扫过高架→河道→E2/N1）</option>
+            </select>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">拖拽剖切面空间位置</span><span id="val-sec-pos" class="ctrl-val">50%</span></div>
+            <input type="range" id="sl-sec-pos" min="0" max="100" step="2" value="50" />
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">多方案对比快照与规划控高导出</div>
+          <div style="display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;">
+            <button id="btn-save-snap" class="chip-btn primary" style="flex:1;">📌 保存快照</button>
+            <button id="btn-export-csv" class="chip-btn" style="flex:1;">⬇ 导出 CSV</button>
+            <button id="btn-export-3d-only" class="chip-btn" style="flex:1;">🖼 纯3D图</button>
+          </div>
+          <table class="mini-table">
+            <thead><tr><th>快照</th><th>2类达标</th><th>均/峰dB</th><th>建面留存</th><th>屏长(m)</th></tr></thead>
+            <tbody id="tbl-snapshots"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Live KPI, Class-2 Distribution, Trimmed Buildings & Inspector Panel -->
+  <aside id="right-panel" class="right-panel">
+    <div class="panel-scroll">
+      <div class="kpi-grid">
+        <div class="kpi-box kpi-primary">
+          <div class="kpi-lbl">2 类区楼层达标率 (主)</div>
+          <div id="kpi-pass2" class="kpi-num" style="color:var(--accent)">--%</div>
+          <div id="kpi-pass2-sub" class="kpi-sub">≤60dB --% · 4a参考 --%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">全区住宅均噪 / 峰值</div>
+          <div id="kpi-mean" class="kpi-num">-- / --</div>
+          <div id="kpi-delta" class="kpi-sub">较 S1: -- dB</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">住宅控高与建面留存</div>
+          <div id="kpi-gfa" class="kpi-num" style="color:var(--accent-2)">100.0%</div>
+          <div id="kpi-gfa-sub" class="kpi-sub">47.32万㎡ · 0栋调整</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">造价估算参考</div>
+          <div id="kpi-capex" class="kpi-num" style="color:var(--accent)">0 万</div>
+          <div id="kpi-capex-sub" class="kpi-sub">屏 0m · 土丘 0m</div>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-title">住宅楼层 2 类声级分布 <span id="c2-bldg-tag" class="sec-tag">全层≤60: --/138栋</span></div>
+        <div class="wg-bar">
+          <div id="c2-b1" style="background:#16a34a;width:25%"></div>
+          <div id="c2-b2" style="background:#84cc16;width:35%"></div>
+          <div id="c2-b3" style="background:#f97316;width:25%"></div>
+          <div id="c2-b4" style="background:#dc2626;width:15%"></div>
+        </div>
+        <div class="wg-legend">
+          <span><i class="wg-dot" style="background:#16a34a"></i><em id="c2-t1" style="font-style:normal">≤50dB: --</em></span>
+          <span><i class="wg-dot" style="background:#84cc16"></i><em id="c2-t2" style="font-style:normal">50-60dB: --</em></span>
+          <span><i class="wg-dot" style="background:#f97316"></i><em id="c2-t3" style="font-style:normal">60-65dB: --</em></span>
+          <span><i class="wg-dot" style="background:#dc2626"></i><em id="c2-t4" style="font-style:normal">&gt;65dB: --</em></span>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-title">控高调整楼栋明细 <span id="trim-count-tag" class="sec-tag">0栋 · 点击定位3D</span></div>
+        <div class="trim-scroll">
+          <table class="mini-table">
+            <thead><tr><th>楼栋</th><th>原→新层</th><th>建面变化</th><th>调后峰dB</th></tr></thead>
+            <tbody id="tbl-trimmed"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-title">单栋建筑 / 测点逐层探针 <span class="sec-tag">点击场景或明细行</span></div>
+        <div id="probe-box" style="font-size:10.5px;line-height:1.45;margin-bottom:6px;padding:5px 7px;border-radius:6px;background:var(--bg-input);border:1px solid var(--border);color:var(--text-sub);">
+          点击任意建筑立面、抬板或场地测点，查看 1:1 精准坐标与分干线噪声贡献。
+        </div>
+        <div id="bldg-inspector-empty" style="font-size:11px;color:var(--text-muted);text-align:center;padding:8px 0;">
+          👆 在 3D 场景或上方清单中点击楼栋，查看逐层 2 类达标并调节层高
+        </div>
+        <div id="bldg-inspector-body" style="display:none;">
+          <div id="bi-title" style="font-size:12px;font-weight:700;color:var(--accent);"></div>
+          <div id="bi-meta" style="font-size:10px;color:var(--text-muted);margin:2px 0 6px;"></div>
+          <div class="ctrl-row">
+            <div class="ctrl-head"><span class="ctrl-label">独立调节本栋层数</span><span id="val-single-fl" class="ctrl-val">11F</span></div>
+            <input type="range" id="sl-single-fl" min="1" max="24" step="1" value="11" />
+          </div>
+          <button id="btn-single-opt" class="chip-btn" style="width:100%;margin:4px 0 6px;">🎯 本栋自动控高至 ≤60 dB</button>
+          <div id="bi-floors" class="floor-chart"></div>
+        </div>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-title">各片区受噪与 2 类达标监控</div>
+        <table class="mini-table">
+          <thead><tr><th>片区</th><th>均值dB</th><th>峰值dB</th><th>2类达标</th></tr></thead>
+          <tbody id="tbl-clusters"></tbody>
+        </table>
+      </div>
+
+      <div class="sec-card">
+        <div class="sec-title">中部现状地块声级参考 (7.5 m / 18 m)</div>
+        <table class="mini-table">
+          <thead><tr><th>地块</th><th>Z=7.5m</th><th>Z=18m</th><th>说明</th></tr></thead>
+          <tbody id="tbl-sunken"></tbody>
+        </table>
+      </div>
+
+      <details id="boq-card" class="fold-card">
+        <summary><span>📐 工程量与造价估算参考</span><span id="boq-summary-tag" class="sec-tag">仅供参考</span></summary>
+        <div style="margin-top:6px;">
+          <p style="font-size:9.8px;color:var(--text-muted);line-height:1.4;margin-bottom:5px;">
+            注：单价为经验参考值，仅用于方案间相对量级比选，非实际工程报价，可自行修改。
+          </p>
+          <table class="mini-table">
+            <thead><tr><th>工程分项</th><th>实建延米</th><th>估算参考(万)</th></tr></thead>
+            <tbody id="tbl-boq"></tbody>
+          </table>
+          <div id="boq-saved-wrap"></div>
+          <div class="rate-grid">
+            <label class="rate-item">直立屏(万/m·4m)<input type="number" step="0.05" min="0.1" id="rate-vertical" value="0.45" /></label>
+            <label class="rate-item">折臂屏(万/m·4m)<input type="number" step="0.05" min="0.1" id="rate-cantilever" value="0.65" /></label>
+            <label class="rate-item">半封闭罩(万/m·4m)<input type="number" step="0.05" min="0.2" id="rate-semi" value="1.40" /></label>
+            <label class="rate-item">土丘(万/m·m高)<input type="number" step="0.01" min="0.02" id="rate-berm" value="0.16" /></label>
+            <label class="rate-item">坡顶屏(万/m·m高)<input type="number" step="0.01" min="0.02" id="rate-crest" value="0.12" /></label>
+            <label class="rate-item">OGFC路面(万/m)<input type="number" step="0.02" min="0.05" id="rate-ogfc" value="0.35" /></label>
+          </div>
+          <button id="btn-reset-rates" class="chip-btn" style="width:100%;margin-top:6px;font-size:10.5px;">↺ 恢复经验参考单价</button>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <!-- Bottom Camera + Legend + 3 Cutaway Inspectors Bar -->
+  <footer class="bottombar">
+    <div class="cam-group">
+      <button class="chip-btn" data-cam="overview">🌐 全景鸟瞰</button>
+      <button class="chip-btn" data-cam="g50_toll">🛣 收费站+中部现状</button>
+      <button class="chip-btn" data-cam="jiamin_e2">🌉 东侧高架+河道</button>
+      <button class="chip-btn" data-cam="sunken_w2">🏘 W2抬板住区</button>
+      <button class="chip-btn" data-cam="se_ramp">🔀 东南双环立交</button>
+      <button class="chip-btn" data-cam="top_plan">🗺 正射总图</button>
+    </div>
+
+    <div class="colorbar-wrap">
+      <span id="cb-min">40 dB</span>
+      <div id="cb-grad" class="colorbar-grad"></div>
+      <span id="cb-mid" style="color:var(--text-muted)">60 dB</span>
+      <span id="cb-max">80 dB(A)</span>
+    </div>
+
+    <div class="cutaway-group">
+      <button class="chip-btn primary" data-cutaway="1">① 声屏障剖析</button>
+      <button class="chip-btn primary" data-cutaway="2">② 隔音土丘剖析</button>
+      <button class="chip-btn primary" data-cutaway="3">③ 抬板与控高</button>
+    </div>
+  </footer>
+
+  <!-- Interactive 3D Detail Cutaway Inspector Modal -->
+  <div id="cutaway-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="modal-title" class="modal-title">降噪构造节点 3D 剖析台</div>
+        <button id="modal-close" class="chip-btn">✕ 关闭</button>
+      </div>
+      <div id="modal-canvas" class="modal-canvas"></div>
+      <div class="modal-foot">
+        <div id="modal-desc"></div>
+        <div id="modal-legend" class="modal-legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Embedded Libraries, Data, Blob Worker & App Scripts -->
+  <script>/*__THREE_MIN_JS__*/</script>
+  <script>/*__ORBIT_CONTROLS_JS__*/</script>
+  <script>window.SITE_DATA = /*__SITE_DATA_JSON__*/;</script>
+  <script id="worker-source" type="text/plain">/*__WORKER_SOLVER_JS__*/</script>
+  <script>/*__CUTAWAYS_JS__*/</script>
+  <script>/*__SCENE_3D_JS__*/</script>
+  <script>/*__UI_CONTROLLER_JS__*/</script>
+</body>
+</html>
